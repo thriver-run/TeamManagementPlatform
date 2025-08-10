@@ -1,0 +1,93 @@
+classDiagram
+    class User {
+        +id: integer
+        +name: string
+        +email: string
+        +password: string
+        +team_id: integer
+        +roles(): MorphToMany
+        +permissions(): MorphToMany
+        +team(): BelongsTo
+        +tasks(): HasMany
+        +comments(): HasMany
+        +payments(): HasMany
+        +managedTeams(): HasMany
+        +hasPermissionTo(permission): bool
+    }
+
+    class Team {
+        +id: integer
+        +name: string
+        +manager_id: integer
+        +users(): HasMany
+        +manager(): BelongsTo
+        +tasks(): HasManyThrough
+    }
+
+    class Task {
+        +id: integer
+        +title: string
+        +description: text
+        +status: string
+        +priority: string
+        +due_date: datetime
+        +user_id: integer
+        +team_id: integer
+        +user(): BelongsTo
+        +team(): BelongsTo
+        +comments(): HasMany
+    }
+
+    class Comment {
+        +id: integer
+        +content: text
+        +user_id: integer
+        +task_id: integer
+        +user(): BelongsTo
+        +task(): BelongsTo
+    }
+
+    class Payment {
+        +id: integer
+        +amount: float
+        +user_id: integer
+        +user(): BelongsTo
+    }
+
+    class Role {
+        +name: string
+        +permissions(): BelongsToMany
+    }
+
+    class Permission {
+        +name: string
+        +roles(): BelongsToMany
+    }
+
+    class TaskFilter {
+        +apply(query, filters): QueryBuilder
+    }
+
+    class WeeklyReportJob {
+        +handle(): void
+        +retry(): int
+        +backoff(): int
+    }
+
+    class ImportTasksBatch {
+        +jobs: array
+        +dispatch(): void
+    }
+
+    User "1" --> "*" Task : assigned
+    User "1" --> "*" Comment : created
+    User "1" --> "*" Payment : received
+    User "1" --> "*" Team : manages
+    Team "1" --> "*" User : contains
+    Team "1" --> "1" User : managed_by
+    Task "1" --> "*" Comment : has
+    Task "1" --> "1" User : assigned_to
+    Task "1" --> "1" Team : belongs_to
+    User "n" -- "n" Role : has
+    User "n" -- "n" Permission : has
+    Role "n" -- "n" Permission : has
